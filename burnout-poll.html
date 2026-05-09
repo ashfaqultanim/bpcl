@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burnout Self-Assessment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2c5f7c 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #00bfa5 0%, #00d4b8 100%);
+            padding: 30px;
+            border-radius: 15px 15px 0 0;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .magnifier {
+            font-size: 1.5em;
+        }
+
+        .scale-info {
+            background: rgba(30, 58, 95, 0.9);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 0.95em;
+        }
+
+        .content {
+            background: white;
+            padding: 40px;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+
+        .mode-btn {
+            flex: 1;
+            max-width: 250px;
+            padding: 20px;
+            border: 3px solid #00bfa5;
+            background: white;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #1e3a5f;
+        }
+
+        .mode-btn:hover {
+            background: #00bfa5;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,191,165,0.4);
+        }
+
+        .mode-btn.active {
+            background: #00bfa5;
+            color: white;
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        .question-card {
+            background: #f8f9fa;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .question-text {
+            color: #1e3a5f;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .options {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .option-btn {
+            width: 60px;
+            height: 60px;
+            border: 3px solid #00bfa5;
+            background: white;
+            border-radius: 10px;
+            font-size: 1.3em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #1e3a5f;
+        }
+
+        .option-btn:hover {
+            background: #e0f7f4;
+            transform: scale(1.1);
+        }
+
+        .option-btn.selected {
+            background: #00bfa5;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,191,165,0.5);
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #00bfa5 0%, #00d4b8 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 30px;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,191,165,0.4);
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2c5f7c 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .score-display {
+            font-size: 4em;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #00bfa5;
+        }
+
+        .risk-level {
+            font-size: 1.8em;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .risk-low {
+            background: rgba(0, 191, 165, 0.3);
+            border: 2px solid #00bfa5;
+        }
+
+        .risk-moderate {
+            background: rgba(255, 152, 0, 0.3);
+            border: 2px solid #ff9800;
+        }
+
+        .risk-high {
+            background: rgba(244, 67, 54, 0.3);
+            border: 2px solid #f44336;
+        }
+
+        /* Presenter Dashboard */
+        .dashboard {
+            padding: 20px 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #00bfa5 0%, #00d4b8 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .chart-container {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .chart-title {
+            color: #1e3a5f;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .bar-chart {
+            margin: 15px 0;
+        }
+
+        .bar-item {
+            margin-bottom: 15px;
+        }
+
+        .bar-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            color: #1e3a5f;
+            font-weight: 600;
+        }
+
+        .bar-bg {
+            background: #e0e0e0;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            background: linear-gradient(90deg, #00bfa5 0%, #00d4b8 100%);
+            height: 100%;
+            border-radius: 15px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .pie-chart {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 30px 0;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+        }
+
+        .refresh-note {
+            text-align: center;
+            color: #666;
+            margin-top: 20px;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5em;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .option-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><span class="magnifier">🔍</span> Quick Self-Assessment: Are You Burning Out?</h1>
+            <div class="scale-info">
+                Score yourself: <strong>0 = Never | 1 = Rarely | 2 = Sometimes | 3 = Often | 4 = Always</strong>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Mode Selection -->
+            <div class="mode-selector">
+                <button class="mode-btn active" onclick="switchMode('participant')">
+                    📝 Participant
+                </button>
+                <button class="mode-btn" onclick="switchMode('presenter')">
+                    📊 Presenter Dashboard
+                </button>
+            </div>
+
+            <!-- Participant View -->
+            <div id="participant-view" class="view active">
+                <form id="assessment-form">
+                    <div class="question-card">
+                        <div class="question-text">1. I feel emotionally drained by my work</div>
+                        <div class="options">
+                            <button type="button" class="option-btn" data-question="1" data-value="0">0</button>
+                            <button type="button" class="option-btn" data-question="1" data-value="1">1</button>
+                            <button type="button" class="option-btn" data-question="1" data-value="2">2</button>
+                            <button type="button" class="option-btn" data-question="1" data-value="3">3</button>
+                            <button type="button" class="option-btn" data-question="1" data-value="4">4</button>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">2. I feel exhausted even before I start my workday</div>
+                        <div class="options">
+                            <button type="button" class="option-btn" data-question="2" data-value="0">0</button>
+                            <button type="button" class="option-btn" data-question="2" data-value="1">1</button>
+                            <button type="button" class="option-btn" data-question="2" data-value="2">2</button>
+                            <button type="button" class="option-btn" data-question="2" data-value="3">3</button>
+                            <button type="button" class="option-btn" data-question="2" data-value="4">4</button>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">3. I have become cynical or critical about my work</div>
+                        <div class="options">
+                            <button type="button" class="option-btn" data-question="3" data-value="0">0</button>
+                            <button type="button" class="option-btn" data-question="3" data-value="1">1</button>
+                            <button type="button" class="option-btn" data-question="3" data-value="2">2</button>
+                            <button type="button" class="option-btn" data-question="3" data-value="3">3</button>
+                            <button type="button" class="option-btn" data-question="3" data-value="4">4</button>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">4. I feel detached or 'going through the motions'</div>
+                        <div class="options">
+                            <button type="button" class="option-btn" data-question="4" data-value="0">0</button>
+                            <button type="button" class="option-btn" data-question="4" data-value="1">1</button>
+                            <button type="button" class="option-btn" data-question="4" data-value="2">2</button>
+                            <button type="button" class="option-btn" data-question="4" data-value="3">3</button>
+                            <button type="button" class="option-btn" data-question="4" data-value="4">4</button>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">5. I feel ineffective and doubt the significance of my work</div>
+                        <div class="options">
+                            <button type="button" class="option-btn" data-question="5" data-value="0">0</button>
+                            <button type="button" class="option-btn" data-question="5" data-value="1">1</button>
+                            <button type="button" class="option-btn" data-question="5" data-value="2">2</button>
+                            <button type="button" class="option-btn" data-question="5" data-value="3">3</button>
+                            <button type="button" class="option-btn" data-question="5" data-value="4">4</button>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">6. I struggle to concentrate or make decisions at work</div>
+                        <div class="options">
+                            <button type="button" class="option-btn" data-question="6" data-value="0">0</button>
+                            <button type="button" class="option-btn" data-question="6" data-value="1">1</button>
+                            <button type="button" class="option-btn" data-question="6" data-value="2">2</button>
+                            <button type="button" class="option-btn" data-question="6" data-value="3">3</button>
+                            <button type="button" class="option-btn" data-question="6" data-value="4">4</button>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">7. I find it hard to enjoy time off without thinking of work</div>
+                        <div class="options">
+                            <button type="button" class="option-btn" data-question="7" data-value="0">0</button>
+                            <button type="button" class="option-btn" data-question="7" data-value="1">1</button>
+                            <button type="button" class="option-btn" data-question="7" data-value="2">2</button>
+                            <button type="button" class="option-btn" data-question="7" data-value="3">3</button>
+                            <button type="button" class="option-btn" data-question="7" data-value="4">4</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="submit-btn" disabled>Submit Assessment</button>
+                </form>
+
+                <div id="result" style="display: none;">
+                    <div class="result-card">
+                        <h2>Your Burnout Assessment Result</h2>
+                        <div class="score-display" id="user-score">0</div>
+                        <div class="risk-level" id="risk-level"></div>
+                        <p style="margin-top: 20px; font-size: 1.1em;">Thank you for completing the assessment.</p>
+                        <button class="submit-btn" onclick="resetForm()" style="margin-top: 20px;">Take Again</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Presenter Dashboard -->
+            <div id="presenter-view" class="view">
+                <div class="dashboard">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Total Participants</div>
+                            <div class="stat-value" id="total-participants">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Average Score</div>
+                            <div class="stat-value" id="avg-score">0</div>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <div class="chart-title">Risk Distribution</div>
+                        <div class="pie-chart">
+                            <canvas id="riskPieChart" width="300" height="300"></canvas>
+                        </div>
+                        <div class="legend">
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #00bfa5;"></div>
+                                <span><strong>Low Risk (0-7):</strong> <span id="low-count">0</span> participants</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #ff9800;"></div>
+                                <span><strong>Moderate (8-14):</strong> <span id="moderate-count">0</span> participants</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #f44336;"></div>
+                                <span><strong>Seek Support (15-28):</strong> <span id="high-count">0</span> participants</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <div class="chart-title">Question Response Distribution</div>
+                        <div id="question-charts"></div>
+                    </div>
+
+                    <div class="refresh-note">
+                        Dashboard updates automatically every 2 seconds
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Store responses in localStorage (simulating a simple backend)
+        const STORAGE_KEY = 'burnout_responses';
+        let answers = {};
+
+        // Handle option selection
+        document.querySelectorAll('.option-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const question = this.dataset.question;
+                const value = this.dataset.value;
+                
+                // Remove selection from other buttons in same question
+                document.querySelectorAll(`[data-question="${question}"]`).forEach(b => {
+                    b.classList.remove('selected');
+                });
+                
+                // Add selection to clicked button
+                this.classList.add('selected');
+                answers[question] = parseInt(value);
+                
+                // Enable submit if all questions answered
+                if (Object.keys(answers).length === 7) {
+                    document.getElementById('submit-btn').disabled = false;
+                }
+            });
+        });
+
+        // Handle form submission
+        document.getElementById('assessment-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Calculate total score
+            const totalScore = Object.values(answers).reduce((a, b) => a + b, 0);
+            
+            // Determine risk level
+            let riskLevel, riskClass, riskText;
+            if (totalScore <= 7) {
+                riskLevel = 'Low Risk';
+                riskClass = 'risk-low';
+                riskText = '✅ Low Risk - You\'re managing well!';
+            } else if (totalScore <= 14) {
+                riskLevel = 'Moderate';
+                riskClass = 'risk-moderate';
+                riskText = '⚠️ Moderate - Consider self-care strategies';
+            } else {
+                riskLevel = 'Seek Support';
+                riskClass = 'risk-high';
+                riskText = '🆘 Seek Support - Please reach out for help';
+            }
+            
+            // Display results to user
+            document.getElementById('user-score').textContent = totalScore;
+            const riskDiv = document.getElementById('risk-level');
+            riskDiv.textContent = riskText;
+            riskDiv.className = 'risk-level ' + riskClass;
+            
+            document.getElementById('assessment-form').style.display = 'none';
+            document.getElementById('result').style.display = 'block';
+            
+            // Save to localStorage
+            const responses = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            responses.push({
+                timestamp: new Date().toISOString(),
+                answers: answers,
+                totalScore: totalScore,
+                riskLevel: riskLevel
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(responses));
+        });
+
+        function resetForm() {
+            answers = {};
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            document.getElementById('submit-btn').disabled = true;
+            document.getElementById('assessment-form').style.display = 'block';
+            document.getElementById('result').style.display = 'none';
+        }
+
+        function switchMode(mode) {
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            if (mode === 'participant') {
+                document.querySelector('.mode-btn:first-child').classList.add('active');
+                document.getElementById('participant-view').classList.add('active');
+                document.getElementById('presenter-view').classList.remove('active');
+            } else {
+                document.querySelector('.mode-btn:last-child').classList.add('active');
+                document.getElementById('participant-view').classList.remove('active');
+                document.getElementById('presenter-view').classList.add('active');
+                updateDashboard();
+            }
+        }
+
+        // Presenter Dashboard Functions
+        function updateDashboard() {
+            const responses = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            
+            // Update stats
+            document.getElementById('total-participants').textContent = responses.length;
+            
+            if (responses.length > 0) {
+                const avgScore = (responses.reduce((sum, r) => sum + r.totalScore, 0) / responses.length).toFixed(1);
+                document.getElementById('avg-score').textContent = avgScore;
+                
+                // Calculate risk distribution
+                const riskDist = { low: 0, moderate: 0, high: 0 };
+                responses.forEach(r => {
+                    if (r.totalScore <= 7) riskDist.low++;
+                    else if (r.totalScore <= 14) riskDist.moderate++;
+                    else riskDist.high++;
+                });
+                
+                document.getElementById('low-count').textContent = riskDist.low;
+                document.getElementById('moderate-count').textContent = riskDist.moderate;
+                document.getElementById('high-count').textContent = riskDist.high;
+                
+                // Draw pie chart
+                drawPieChart(riskDist);
+                
+                // Update question charts
+                updateQuestionCharts(responses);
+            }
+        }
+
+        function drawPieChart(riskDist) {
+            const canvas = document.getElementById('riskPieChart');
+            const ctx = canvas.getContext('2d');
+            const total = riskDist.low + riskDist.moderate + riskDist.high;
+            
+            if (total === 0) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#666';
+                ctx.font = '16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('No data yet', canvas.width / 2, canvas.height / 2);
+                return;
+            }
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = 120;
+            
+            let currentAngle = -Math.PI / 2;
+            const colors = ['#00bfa5', '#ff9800', '#f44336'];
+            const values = [riskDist.low, riskDist.moderate, riskDist.high];
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            values.forEach((value, index) => {
+                const sliceAngle = (value / total) * 2 * Math.PI;
+                
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, currentAngle, currentAngle + sliceAngle);
+                ctx.closePath();
+                ctx.fillStyle = colors[index];
+                ctx.fill();
+                
+                // Add percentage label
+                if (value > 0) {
+                    const percentage = ((value / total) * 100).toFixed(0) + '%';
+                    const labelAngle = currentAngle + sliceAngle / 2;
+                    const labelX = centerX + Math.cos(labelAngle) * (radius * 0.7);
+                    const labelY = centerY + Math.sin(labelAngle) * (radius * 0.7);
+                    
+                    ctx.fillStyle = 'white';
+                    ctx.font = 'bold 18px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(percentage, labelX, labelY);
+                }
+                
+                currentAngle += sliceAngle;
+            });
+        }
+
+        function updateQuestionCharts(responses) {
+            const questions = [
+                "1. Emotionally drained by work",
+                "2. Exhausted before workday",
+                "3. Cynical or critical",
+                "4. Detached or going through motions",
+                "5. Ineffective and doubtful",
+                "6. Struggle to concentrate",
+                "7. Hard to enjoy time off"
+            ];
+            
+            const chartsDiv = document.getElementById('question-charts');
+            chartsDiv.innerHTML = '';
+            
+            for (let q = 1; q <= 7; q++) {
+                const distribution = [0, 0, 0, 0, 0]; // 0, 1, 2, 3, 4
+                
+                responses.forEach(r => {
+                    distribution[r.answers[q]]++;
+                });
+                
+                const chartHTML = `
+                    <div class="bar-chart">
+                        <div class="bar-label">
+                            <span><strong>${questions[q-1]}</strong></span>
+                        </div>
+                        ${[0, 1, 2, 3, 4].map(score => {
+                            const count = distribution[score];
+                            const percentage = responses.length > 0 ? (count / responses.length * 100) : 0;
+                            return `
+                                <div class="bar-item">
+                                    <div class="bar-label">
+                                        <span>Score ${score}</span>
+                                        <span>${count} responses</span>
+                                    </div>
+                                    <div class="bar-bg">
+                                        <div class="bar-fill" style="width: ${percentage}%">
+                                            ${percentage > 15 ? percentage.toFixed(0) + '%' : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+                
+                chartsDiv.innerHTML += chartHTML;
+            }
+        }
+
+        // Auto-refresh dashboard every 2 seconds when in presenter mode
+        setInterval(() => {
+            if (document.getElementById('presenter-view').classList.contains('active')) {
+                updateDashboard();
+            }
+        }, 2000);
+
+        // Initial dashboard update
+        updateDashboard();
+    </script>
+</body>
+</html>
